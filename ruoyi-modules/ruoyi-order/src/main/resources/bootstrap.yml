@@ -1,0 +1,26 @@
+# Tomcat
+server:
+  port: 9213
+
+# Spring
+spring:
+  application:
+    name: ruoyi-order
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yml
+    sentinel:
+      eager: true
+      transport:
+        dashboard: 127.0.0.1:8718
+  config:
+    file-extension: yml
+    import:
+      - nacos:application-${spring.profiles.active}.${spring.config.file-extension}
+      - nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}

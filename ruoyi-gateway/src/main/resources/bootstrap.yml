@@ -11,6 +11,59 @@ spring:
     # 环境配置
     active: dev
   cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # CRM服务
+            - id: ruoyi-crm
+              uri: lb://ruoyi-crm
+              predicates:
+                - Path=/admin/crm/**
+              filters:
+                - StripPrefix=2
+            # 会员服务
+            - id: ruoyi-member
+              uri: lb://ruoyi-member
+              predicates:
+                - Path=/admin/member/**,/api/member/**
+              filters:
+                - StripPrefix=2
+            # 商城服务
+            - id: ruoyi-mall
+              uri: lb://ruoyi-mall
+              predicates:
+                - Path=/admin/mall/**,/api/mall/**
+              filters:
+                - StripPrefix=2
+            # 订单服务
+            - id: ruoyi-order
+              uri: lb://ruoyi-order
+              predicates:
+                - Path=/admin/order/**,/api/order/**
+              filters:
+                - StripPrefix=2
+            # 支付服务
+            - id: ruoyi-pay
+              uri: lb://ruoyi-pay
+              predicates:
+                - Path=/admin/pay/**,/api/pay/**
+              filters:
+                - StripPrefix=2
+            # 客服服务
+            - id: ruoyi-cs
+              uri: lb://ruoyi-cs
+              predicates:
+                - Path=/admin/cs/**,/api/cs/**
+              filters:
+                - StripPrefix=2
+            # AI适配服务
+            - id: ruoyi-ai
+              uri: lb://ruoyi-ai
+              predicates:
+                - Path=/admin/ai/**,/ai/tools/**
+              filters:
+                - StripPrefix=2
     nacos:
       discovery:
         # 服务注册地址
@@ -18,6 +71,7 @@ spring:
       config:
         # 配置中心地址
         server-addr: 127.0.0.1:8848
+        file-extension: yml
     sentinel:
       # 取消控制台懒加载
       eager: true

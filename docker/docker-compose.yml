@@ -1,10 +1,44 @@
-version : '3.8'
 services:
+  ruoyi-postgres:
+    container_name: ruoyi-postgres
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgresql
+      POSTGRES_PASSWORD: 123456
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - ruoyi-postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - ../sql:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgresql -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  ruoyi-redis:
+    container_name: ruoyi-redis
+    image: redis:7
+    command: redis-server /home/ruoyi/redis/redis.conf
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/conf/redis.conf:/home/ruoyi/redis/redis.conf:ro
+      - ruoyi-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
   ruoyi-nacos:
     container_name: ruoyi-nacos
-    image: nacos/nacos-server:v3.0.2
-    build:
-      context: ./nacos
+    image: nacos/nacos-server:v3.1.1
     environment:
       - MODE=standalone
       - NACOS_AUTH_TOKEN=your_auth_token
@@ -13,37 +47,15 @@ services:
     volumes:
       - ./nacos/logs/:/home/nacos/logs
       - ./nacos/conf/application.properties:/home/nacos/conf/application.properties
+      - ./nacos/plugins/:/home/nacos/plugins
     ports:
       - "8848:8848"
       - "9848:9848"
       - "9849:9849"
     depends_on:
-      - ruoyi-postgres
-  ruoyi-postgres:
-    container_name: ruoyi-postgres
-    image: postgres:16
-    build:
-      context: ./postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./postgres/data:/var/lib/postgresql/data
-      - ./postgres/db:/docker-entrypoint-initdb.d
-    environment:
-      POSTGRES_DB: 'ry-cloud'
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: password
-  ruoyi-redis:
-    container_name: ruoyi-redis
-    image: redis
-    build:
-      context: ./redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - ./redis/conf/redis.conf:/home/ruoyi/redis/redis.conf
-      - ./redis/data:/data
-    command: redis-server /home/ruoyi/redis/redis.conf
+      ruoyi-postgres:
+        condition: service_healthy
+
   ruoyi-nginx:
     container_name: ruoyi-nginx
     image: nginx
@@ -133,3 +145,7 @@ services:
       dockerfile: dockerfile
     ports:
       - "9100:9100"
+
+volumes:
+  ruoyi-postgres-data:
+  ruoyi-redis-data:

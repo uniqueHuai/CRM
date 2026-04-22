@@ -47,3 +47,9 @@ nbdist/
 
 ### docs ##
 /docs
+
+### docker runtime data ##
+/docker/postgres/data/
+/docker/redis/data/
+/docker/nacos/logs/
+/logs/
