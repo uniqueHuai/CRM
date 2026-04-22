@@ -1,0 +1,4 @@
+# 基础镜像
+FROM postgres:16
+# author
+MAINTAINER ruoyi
